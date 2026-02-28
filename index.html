@@ -1,0 +1,251 @@
+Html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomtomcakes - Fast Food & Beers</title>
+    <style>
+        :root {
+            --primary: #d4a373; /* Dorado elegante */
+            --accent: #ffb703;
+            --dark: #0f0f0f;
+            --card-bg: #1a1a1a;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--dark);
+            color: var(--white);
+            padding-bottom: 100px;
+        }
+
+        /* Logo y Header */
+        header {
+            padding: 40px 20px;
+            text-align: center;
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), 
+                        url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800');
+            background-size: cover;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        header p {
+            margin-top: 5px;
+            color: var(--white);
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        /* Navegación */
+        .nav-sticky {
+            position: sticky;
+            top: 0;
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .filter-btn {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid var(--primary);
+            padding: 8px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: var(--dark);
+            font-weight: bold;
+        }
+
+        /* Grid de Productos */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 15px;
+            padding: 15px;
+        }
+
+        .product {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #333;
+        }
+
+        .product img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+        }
+
+        .details {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .details h3 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+        .details p { font-size: 0.8rem; color: #ccc; margin: 8px 0; flex-grow: 1; }
+        
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .price { font-weight: bold; font-size: 1.1rem; }
+
+        .add-btn {
+            background: var(--primary);
+            color: var(--dark);
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* Carrito Flotante */
+        .cart-float {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            background: var(--accent);
+            color: var(--dark);
+            padding: 15px 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .count-circle {
+            background: var(--dark);
+            color: var(--white);
+            padding: 2px 10px;
+            border-radius: 10px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Tomtomcakes</h1>
+    <p>Comida rápida & Cervezas heladas</p>
+</header>
+
+<div class="nav-sticky">
+    <button class="filter-btn active" onclick="render('all', this)">Todos</button>
+    <button class="filter-btn" onclick="render('comida', this)">Comida</button>
+    <button class="filter-btn" onclick="render('bebida', this)">Cervezas</button>
+</div>
+
+<div class="grid" id="menu"></div>
+
+<div class="cart-float" onclick="checkout()">
+    <span><span class="count-circle" id="c-count">0</span> PEDIR AHORA</span>
+    <span id="c-total">$0.00</span>
+</div>
+
+<script>
+    // BASE DE DATOS (Puedes agregar más aquí)
+    const data = [
+        { id: 1, cat: 'comida', name: 'Burger Especial', price: 9.5, desc: 'Carne premium, tocino y cebolla caramelizada.', img: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=400' },
+        { id: 2, cat: 'bebida', name: 'Cerveza Artesanal', price: 5.0, desc: 'Rubia refrescante de la casa.', img: 'https://images.unsplash.com/photo-1566633806327-68e152aaf26d?w=400' },
+        { id: 3, cat: 'comida', name: 'Salchipapa Tomtom', price: 7.0, desc: 'Papas crujientes con mix de embutidos.', img: 'https://images.unsplash.com/photo-1585109649139-366815a0d713?w=400' },
+        { id: 4, cat: 'bebida', name: 'Pack 3 Birras', price: 13.0, desc: 'Promoción de 3 botellas heladas.', img: 'https://images.unsplash.com/photo-1571767490132-3837926b47c0?w=400' },
+        { id: 5, cat: 'comida', name: 'Alitas BBQ', price: 8.5, desc: '6 piezas bañadas en salsa artesanal.', img: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=400' }
+    ];
+
+    let cart = [];
+
+    function render(cat, btn) {
+        // Manejo de botones
+        if(btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        const menu = document.getElementById('menu');
+        const items = cat === 'all' ? data : data.filter(i => i.cat === cat);
+        
+        menu.innerHTML = items.map(i => `
+            <div class="product">
+                <img src="${i.img}">
+                <div class="details">
+                    <h3>${i.name}</h3>
+                    <p>${i.desc}</p>
+                    <div class="price-row">
+                        <span class="price">$${i.price.toFixed(2)}</span>
+                        <button class="add-btn" onclick="add(${i.id})">+</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function add(id) {
+        const item = data.find(p => p.id === id);
+        cart.push(item);
+        update();
+    }
+
+    function update() {
+        const total = cart.reduce((s, i) => s + i.price, 0);
+        document.getElementById('c-count').innerText = cart.length;
+        document.getElementById('c-total').innerText = $${total.toFixed(2)};
+    }
+
+    function checkout() {
+        if(cart.length === 0) return alert("¡Elige tu comida y cerveza primero!");
+        
+        let msg = "🍔 PEDIDO TOMTOMCAKES 🍻\n--------------------------\n";
+        cart.forEach(i => msg += • ${i.name} ($${i.price.toFixed(2)})\n);
+        const total = cart.reduce((s, i) => s + i.price, 0);
+        msg += \n*TOTAL A PAGAR: $${total.toFixed(2)}*;
+        
+        // REEMPLAZA ESTE NÚMERO POR EL TUYO
+        const miWhatsApp = "5491100000000"; 
+        window.open(https://wa.me/${miWhatsApp}?text=${encodeURIComponent(msg)});
+    }
+
+    // Inicio
+    render('all');
+</script>
+
+</body>
+</html>
